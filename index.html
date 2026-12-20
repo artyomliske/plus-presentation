@@ -3880,4 +3880,32 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
- --></body></html>
+ --><style>
+.nav{transition:opacity .24s ease}
+.nav.idle:not(:focus-within){opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.nav{transition:none}}
+</style>
+<script>
+(()=>{
+ const bar=document.querySelector('.nav'),panel=document.querySelector('#panel')
+ let timer,firstTouch=false
+ function reveal(){
+  bar.classList.remove('idle')
+  clearTimeout(timer)
+  timer=setTimeout(()=>bar.classList.add('idle'),2000)
+ }
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')reveal()},{passive:true})
+ document.addEventListener('pointerdown',e=>{
+  firstTouch=e.pointerType==='touch'&&panel.hidden&&bar.classList.contains('idle')&&!e.target.closest('button,a,input,label')
+  reveal()
+ },true)
+ document.addEventListener('click',e=>{
+  if(firstTouch&&e.detail){firstTouch=false;e.stopImmediatePropagation();e.preventDefault()}
+ },true)
+ document.addEventListener('keydown',e=>{firstTouch=false;if(e.key==='Tab')reveal()},true)
+ bar.addEventListener('focusin',reveal)
+ bar.addEventListener('focusout',reveal)
+ reveal()
+})()
+</script>
+</body></html>
